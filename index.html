@@ -43,19 +43,12 @@ h3{font-size:.95rem}.desc{font-size:.8rem;color:var(--muted);line-height:1.25}
 <header><h1>Tactical Fit</h1><p>Conditionnement physique adapté &amp; sécurisé</p></header>
 <div class="music-panel" style="border-color:var(--accent)">
 <label>🎵 Ma musique d'entraînement</label>
-<select id="audio-select" onchange="loadAudio()" style="border-color:var(--accent)">
-<option value="">✕ Fermer</option>
-<option value="mix-sport-2021.mp3">Mix Sport 2021 — partie 1</option>
-<option value="mix-sport-2021-partie2.mp3">Mix Sport 2021 — partie 2</option>
-<option value="mix-sport-2021-partie3.mp3">Mix Sport 2021 — partie 3</option>
-<option value="mix-sport-2021-partie4.mp3">Mix Sport 2021 — partie 4</option>
-<option value="mix-sport-2021-partie5.mp3">Mix Sport 2021 — partie 5</option>
-<option value="mix-fitness-2025.mp3">Mix Fitness 2025 — partie 1</option>
-<option value="mix-fitness-2025-partie2.mp3">Mix Fitness 2025 — partie 2</option>
-<option value="mix-fitness-2025-partie3.mp3">Mix Fitness 2025 — partie 3</option>
-<option value="mix-fitness-2025-partie4.mp3">Mix Fitness 2025 — partie 4</option>
-<option value="mix-fitness-2025-partie5.mp3">Mix Fitness 2025 — partie 5</option>
-</select>
+<button type="button" id="audio-toggle" onclick="toggleAudioMenu()" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--accent);background:#1a1d1a;color:#fff;font-size:1rem;text-align:left;cursor:pointer">🎵 Ouvrir le menu musique ▾</button>
+<div id="audio-menu" style="display:none;margin-top:8px;border:1px solid var(--accent);border-radius:10px;overflow:hidden">
+<button type="button" class="audio-item" onclick="toggleAudioMenu()" style="color:var(--accent)">✕ Fermer</button>
+<button type="button" class="audio-item" data-src="mix-sport-2021.mp3" onclick="playAudio(this)">Mix Sport 2021 — partie 1</button><button type="button" class="audio-item" data-src="mix-sport-2021-partie2.mp3" onclick="playAudio(this)">Mix Sport 2021 — partie 2</button><button type="button" class="audio-item" data-src="mix-sport-2021-partie3.mp3" onclick="playAudio(this)">Mix Sport 2021 — partie 3</button><button type="button" class="audio-item" data-src="mix-sport-2021-partie4.mp3" onclick="playAudio(this)">Mix Sport 2021 — partie 4</button><button type="button" class="audio-item" data-src="mix-sport-2021-partie5.mp3" onclick="playAudio(this)">Mix Sport 2021 — partie 5</button><button type="button" class="audio-item" data-src="mix-fitness-2025.mp3" onclick="playAudio(this)">Mix Fitness 2025 — partie 1</button><button type="button" class="audio-item" data-src="mix-fitness-2025-partie2.mp3" onclick="playAudio(this)">Mix Fitness 2025 — partie 2</button><button type="button" class="audio-item" data-src="mix-fitness-2025-partie3.mp3" onclick="playAudio(this)">Mix Fitness 2025 — partie 3</button><button type="button" class="audio-item" data-src="mix-fitness-2025-partie4.mp3" onclick="playAudio(this)">Mix Fitness 2025 — partie 4</button><button type="button" class="audio-item" data-src="mix-fitness-2025-partie5.mp3" onclick="playAudio(this)">Mix Fitness 2025 — partie 5</button>
+</div>
+<style>.audio-item{display:block;width:100%;padding:12px;border:0;border-bottom:1px solid #333;background:#1a1d1a;color:#fff;font-size:.95rem;text-align:left;cursor:pointer}.audio-item:active{background:#2a2d2a}</style>
 <audio id="audio-player" controls preload="none" style="width:100%;margin-top:12px" src="mix-sport-2021.mp3"></audio>
 <p style="color:var(--muted);font-size:.8rem;margin-top:8px;text-align:center">Sans publicité, directement dans l'application. Les parties s'enchaînent automatiquement en boucle.</p>
 </div>
@@ -102,8 +95,9 @@ EXERCICES.forEach((e,i)=>{
  card.innerHTML=`<input type="checkbox" class="check" ${e.on?'checked':''} onchange="update()"><div class="content"><div class="anim"><img src="${e.img}" alt="${e.n}"></div><h3>${e.n}</h3><p class="desc">${e.d}</p><div class="footer"><span class="badge">${e.b}</span><span class="sets">Séries : <select class="sets-select" onchange="update()">${[1,2,3,4,5].map(s=>`<option ${s===3?'selected':''}>${s}</option>`).join('')}</select></span></div></div>`;
  catalogue.appendChild(card);
 });
-function loadAudio(){const sel=document.getElementById('audio-select');if(!sel.value)return;const a=document.getElementById('audio-player');a.src=sel.value;a.play()}
-document.getElementById('audio-player').addEventListener('ended',function(){const sel=document.getElementById('audio-select');sel.selectedIndex=sel.selectedIndex>=sel.options.length-1?1:sel.selectedIndex+1;loadAudio()});
+function toggleAudioMenu(){const m=document.getElementById('audio-menu');const open=m.style.display!=='none';m.style.display=open?'none':'block';document.getElementById('audio-toggle').textContent=open?'🎵 Ouvrir le menu musique ▾':'🎵 Fermer le menu musique ▴'}
+function playAudio(btn){const a=document.getElementById('audio-player');a.src=btn.dataset.src;a.play();document.getElementById('audio-toggle').textContent='🎵 '+btn.textContent+' ▾';document.getElementById('audio-menu').style.display='none'}
+document.getElementById('audio-player').addEventListener('ended',function(){const items=[...document.querySelectorAll('.audio-item[data-src]')];const cur=items.findIndex(b=>this.src.endsWith(b.dataset.src));playAudio(items[(cur+1)%items.length])});
 function save(){try{localStorage.setItem('tactical-fit-v2',JSON.stringify({work:document.getElementById('work-time').value,rest:document.getElementById('rest-time').value,checks:[...document.querySelectorAll('.check')].map(c=>c.checked),sets:[...document.querySelectorAll('.sets-select')].map(s=>s.value)}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem('tactical-fit-v2'));if(!s)return;document.getElementById('work-time').value=s.work;document.getElementById('rest-time').value=s.rest;document.querySelectorAll('.check').forEach((c,i)=>c.checked=!!s.checks[i]);document.querySelectorAll('.sets-select').forEach((x,i)=>x.value=s.sets[i]||3)}catch(e){}}
 function totalSets(){let t=0;document.querySelectorAll('.card').forEach(c=>{if(c.querySelector('.check').checked)t+=+c.querySelector('.sets-select').value});return t}

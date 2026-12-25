@@ -51,7 +51,7 @@ h3{font-size:.95rem}.desc{font-size:.8rem;color:var(--muted);line-height:1.25}
 <option value="37i9dQZF1DX36TRAnIL92N">Techno Workout</option>
 <option value="22wbHwDJ1l4otMV0oejUQ8">Sport Motivation 2026</option>
 </select>
-<div id="spotify-player" style="margin-top:12px"></div>
+<button id="spotify-launch" onclick="launchSpotify()" style="display:none;width:100%;margin-top:12px;background:#1db954;color:#000;border:none;padding:14px;border-radius:99px;font-weight:bold;font-size:1rem;cursor:pointer">▶ Lancer la playlist dans Spotify</button><p id="spotify-hint" style="display:none;color:var(--muted);font-size:.8rem;margin-top:8px;text-align:center">La musique continuera en arrière-plan pendant votre entraînement.</p>
 </div>
 <div class="session-panel">
 <h2 style="color:var(--accent);font-size:1.05rem">Mode Entraînement Guidé</h2>
@@ -96,7 +96,8 @@ EXERCICES.forEach((e,i)=>{
  card.innerHTML=`<input type="checkbox" class="check" ${e.on?'checked':''} onchange="update()"><div class="content"><div class="anim"><img src="${e.img}" alt="${e.n}"></div><h3>${e.n}</h3><p class="desc">${e.d}</p><div class="footer"><span class="badge">${e.b}</span><span class="sets">Séries : <select class="sets-select" onchange="update()">${[1,2,3,4,5].map(s=>`<option ${s===3?'selected':''}>${s}</option>`).join('')}</select></span></div></div>`;
  catalogue.appendChild(card);
 });
-function openMusic(){const id=document.getElementById('music-select').value;if(id)document.getElementById('spotify-player').innerHTML='<iframe src="https://open.spotify.com/embed/playlist/'+id+'?utm_source=generator&theme=0" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style="border-radius:12px"></iframe>'}
+function openMusic(){const id=document.getElementById('music-select').value;document.getElementById('spotify-launch').style.display=id?'block':'none';document.getElementById('spotify-hint').style.display=id?'block':'none'}
+function launchSpotify(){const id=document.getElementById('music-select').value;if(id)window.location.href='https://open.spotify.com/playlist/'+id}
 function save(){try{localStorage.setItem('tactical-fit-v2',JSON.stringify({work:document.getElementById('work-time').value,rest:document.getElementById('rest-time').value,checks:[...document.querySelectorAll('.check')].map(c=>c.checked),sets:[...document.querySelectorAll('.sets-select')].map(s=>s.value)}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem('tactical-fit-v2'));if(!s)return;document.getElementById('work-time').value=s.work;document.getElementById('rest-time').value=s.rest;document.querySelectorAll('.check').forEach((c,i)=>c.checked=!!s.checks[i]);document.querySelectorAll('.sets-select').forEach((x,i)=>x.value=s.sets[i]||3)}catch(e){}}
 function totalSets(){let t=0;document.querySelectorAll('.card').forEach(c=>{if(c.querySelector('.check').checked)t+=+c.querySelector('.sets-select').value});return t}

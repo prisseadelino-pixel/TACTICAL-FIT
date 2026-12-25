@@ -41,14 +41,17 @@ h3{font-size:.95rem}.desc{font-size:.8rem;color:var(--muted);line-height:1.25}
 </head>
 <body>
 <header><h1>Tactical Fit</h1><p>Conditionnement physique adapté &amp; sécurisé</p></header>
-<div class="music-panel">
-<label for="music-select">🎵 Choisir une Playlist (Ouverture auto)</label>
-<select id="music-select" onchange="openMusic()">
-<option value="" disabled selected>-- Sélectionnez votre musique --</option>
-<option value="https://music.youtube.com/channel/UCS_Sf4Ca5klzDkVPtq-_5_w?si=p72hCUfwXiaGVkG2">Playlist 1</option>
-<option value="https://music.youtube.com/watch?v=B4KCdo4NYI4&amp;si=33gpYgGfbvCwHg1W">Playlist 2</option>
-<option value="https://music.youtube.com/playlist?list=PLUInpELRS8HF92C_CNSiA9bBS4UgxTxHf&amp;si=gJRtYLvKU8rG2_Ar">Playlist 3</option>
+<div class="music-panel" style="border-color:#1db954">
+<label for="music-select" style="color:#1db954">🎵 Musique Spotify</label>
+<select id="music-select" onchange="openMusic()" style="border-color:#1db954">
+<option value="" disabled selected>-- Choisissez votre playlist --</option>
+<option value="5cfBRKU3wnQifn8Ruyfc7g">SPORT MIX 2026 🏋️</option>
+<option value="37i9dQZF1EIetwiP5bYobP">Energy Motivation Mix</option>
+<option value="34XoQZ2hg2zbzlqxHopoOc">Cardio 💪 sport, fitness</option>
+<option value="37i9dQZF1DX36TRAnIL92N">Techno Workout</option>
+<option value="22wbHwDJ1l4otMV0oejUQ8">Sport Motivation 2026</option>
 </select>
+<div id="spotify-player" style="margin-top:12px"></div>
 </div>
 <div class="session-panel">
 <h2 style="color:var(--accent);font-size:1.05rem">Mode Entraînement Guidé</h2>
@@ -93,7 +96,7 @@ EXERCICES.forEach((e,i)=>{
  card.innerHTML=`<input type="checkbox" class="check" ${e.on?'checked':''} onchange="update()"><div class="content"><div class="anim"><img src="${e.img}" alt="${e.n}"></div><h3>${e.n}</h3><p class="desc">${e.d}</p><div class="footer"><span class="badge">${e.b}</span><span class="sets">Séries : <select class="sets-select" onchange="update()">${[1,2,3,4,5].map(s=>`<option ${s===3?'selected':''}>${s}</option>`).join('')}</select></span></div></div>`;
  catalogue.appendChild(card);
 });
-function openMusic(){const u=document.getElementById('music-select').value;if(u)window.open(u,'_blank')}
+function openMusic(){const id=document.getElementById('music-select').value;if(id)document.getElementById('spotify-player').innerHTML='<iframe src="https://open.spotify.com/embed/playlist/'+id+'?utm_source=generator&theme=0" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style="border-radius:12px"></iframe>'}
 function save(){try{localStorage.setItem('tactical-fit-v2',JSON.stringify({work:document.getElementById('work-time').value,rest:document.getElementById('rest-time').value,checks:[...document.querySelectorAll('.check')].map(c=>c.checked),sets:[...document.querySelectorAll('.sets-select')].map(s=>s.value)}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem('tactical-fit-v2'));if(!s)return;document.getElementById('work-time').value=s.work;document.getElementById('rest-time').value=s.rest;document.querySelectorAll('.check').forEach((c,i)=>c.checked=!!s.checks[i]);document.querySelectorAll('.sets-select').forEach((x,i)=>x.value=s.sets[i]||3)}catch(e){}}
 function totalSets(){let t=0;document.querySelectorAll('.card').forEach(c=>{if(c.querySelector('.check').checked)t+=+c.querySelector('.sets-select').value});return t}

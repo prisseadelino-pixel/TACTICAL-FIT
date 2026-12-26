@@ -1,0 +1,17 @@
+{
+  "name": "Tactical Fit - Calisthénie Militaire",
+  "short_name": "Tactical Fit",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#121412",
+  "theme_color": "#121412",
+  "icons": [
+    {
+      "src": "https://i.postimg.cc/zHbNjQQq/1000028016.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

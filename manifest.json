@@ -1,23 +1,28 @@
 {
+  "id": "/TACTICAL-FIT/",
   "name": "Tactical Fit - Calisthénie Militaire",
   "short_name": "Tactical Fit",
-  "start_url": ".",
-  "scope": ".",
+  "description": "Conditionnement physique adapté et sécurisé",
+  "lang": "fr",
+  "start_url": "/TACTICAL-FIT/index.html",
+  "scope": "/TACTICAL-FIT/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#121412",
   "theme_color": "#121412",
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "/TACTICAL-FIT/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "/TACTICAL-FIT/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

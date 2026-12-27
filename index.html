@@ -68,12 +68,14 @@ h3{font-size:.95rem}.desc{font-size:.8rem;color:var(--muted);line-height:1.25}
 .order-btn{background:var(--bg);color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:1rem}
 #focus{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
 #focus-title{color:var(--accent);font-size:1.4rem;font-weight:bold;margin-bottom:12px}
-#focus-imgwrap{position:relative;width:min(92vw,900px);background:#fff;border-radius:12px;overflow:hidden}
+#focus-imgwrap{position:relative;width:min(92vw,900px);background:#000;border-radius:12px;overflow:hidden}
 #focus-img{width:100%;height:min(52vh,520px);object-fit:contain;display:block}
-#focus.rest #focus-img{opacity:.35}
-#focus-overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#121412}
+#focus.rest #focus-img{opacity:.45}
+#focus-overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 #focus.rest #focus-overlay{display:flex}
 #focus-overlay .big{font-size:1.6rem;font-weight:bold}
+.sablier{font-size:5.5rem;line-height:1;animation:sablier-tourne 2s ease-in-out infinite;filter:drop-shadow(0 4px 14px rgba(0,0,0,.7))}
+@keyframes sablier-tourne{0%{transform:rotate(0)}45%{transform:rotate(0)}55%{transform:rotate(180deg)}95%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
 #focus-timer{font-size:4.2rem;font-weight:bold;color:var(--accent);font-family:monospace;margin:10px 0 4px}
 #focus .progress{width:min(92vw,900px)}
 #focus-next{color:var(--muted);margin-top:8px;font-size:1rem}
@@ -115,7 +117,7 @@ h3{font-size:.95rem}.desc{font-size:.8rem;color:var(--muted);line-height:1.25}
 <div id="catalogue"></div>
 <div id="focus">
 <div id="focus-title"></div>
-<div id="focus-imgwrap"><video id="focus-img" autoplay muted loop playsinline></video><div id="focus-overlay"><div class="big">😮‍💨 Récupération</div><div id="focus-overlay-next"></div></div></div>
+<div id="focus-imgwrap"><video id="focus-img" autoplay muted loop playsinline></video><div id="focus-overlay"><div class="sablier">⌛</div><div class="big">Récupération</div><div id="focus-overlay-next"></div></div></div>
 <div id="focus-timer">00:00</div>
 <div class="progress"><div id="focus-progress-bar" style="height:100%;width:0;background:var(--green);transition:width .5s"></div></div>
 <div id="focus-next"></div>

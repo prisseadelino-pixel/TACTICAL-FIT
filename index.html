@@ -43,6 +43,22 @@ h3{font-size:.95rem}.desc{font-size:.8rem;color:var(--muted);line-height:1.25}
 .badge{background:var(--green);color:#fff;font-size:.7rem;padding:2px 6px;border-radius:4px}
 .sets{font-size:.75rem;color:var(--muted)}
 .sets select{background:var(--bg);color:var(--accent);border:1px solid var(--accent);border-radius:4px;font-weight:bold;padding:2px 5px}
+
+@media(min-width:700px){
+ body{max-width:1150px;padding:24px}
+ header h1{font-size:2.1rem}header p{font-size:1rem}
+ .music-panel,.session-panel{padding:20px}
+ #timer{font-size:4rem}
+ #status{font-size:1.25rem}
+ .btn{padding:14px 30px;font-size:1rem}
+ #catalogue{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ #catalogue .card{margin-bottom:0}
+ .anim{height:230px}
+ h3{font-size:1.05rem}.desc{font-size:.9rem}
+}
+@media(min-width:1150px){
+ #catalogue{grid-template-columns:1fr 1fr 1fr}
+}
 </style>
 </head>
 <body>

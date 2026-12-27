@@ -59,6 +59,25 @@ h3{font-size:.95rem}.desc{font-size:.8rem;color:var(--muted);line-height:1.25}
 @media(min-width:1150px){
  #catalogue{grid-template-columns:1fr 1fr 1fr}
 }
+
+#order-panel{background:var(--card);border:1px solid #2d3732;border-radius:10px;padding:14px;margin-bottom:20px;display:none}
+#order-panel h2{color:var(--accent);font-size:1rem;text-transform:uppercase;margin-bottom:10px}
+.order-row{display:flex;align-items:center;gap:10px;border:1px solid #2d3732;border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.order-num{background:var(--green);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:bold;flex:none}
+.order-name{flex:1;font-size:.95rem}
+.order-btn{background:var(--bg);color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:1rem}
+#focus{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
+#focus-title{color:var(--accent);font-size:1.4rem;font-weight:bold;margin-bottom:12px}
+#focus-imgwrap{position:relative;width:min(92vw,900px);background:#fff;border-radius:12px;overflow:hidden}
+#focus-img{width:100%;height:min(52vh,520px);object-fit:contain;display:block}
+#focus.rest #focus-img{opacity:.35}
+#focus-overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:#121412}
+#focus.rest #focus-overlay{display:flex}
+#focus-overlay .big{font-size:1.6rem;font-weight:bold}
+#focus-timer{font-size:4.2rem;font-weight:bold;color:var(--accent);font-family:monospace;margin:10px 0 4px}
+#focus .progress{width:min(92vw,900px)}
+#focus-next{color:var(--muted);margin-top:8px;font-size:1rem}
+@media(min-width:700px){#focus-title{font-size:1.9rem}#focus-timer{font-size:5.5rem}}
 </style>
 </head>
 <body>
@@ -90,9 +109,18 @@ h3{font-size:.95rem}.desc{font-size:.8rem;color:var(--muted);line-height:1.25}
 <button class="btn btn-warning" id="pause-btn" onclick="pauseSession()">Pause</button>
 <button class="btn btn-secondary" onclick="resetSession()">Stop</button>
 </div>
+<div id="order-panel"><h2>🔢 Mon ordre d'entraînement</h2><div id="order-list"></div></div>
 <div class="section-title">Catalogue des Mouvements</div>
 <p style="font-size:.8rem;color:var(--muted);margin-bottom:15px">Cochez les exercices et ajustez le nombre de séries :</p>
 <div id="catalogue"></div>
+<div id="focus">
+<div id="focus-title"></div>
+<div id="focus-imgwrap"><img id="focus-img" alt=""><div id="focus-overlay"><div class="big">😮‍💨 Récupération</div><div id="focus-overlay-next"></div></div></div>
+<div id="focus-timer">00:00</div>
+<div class="progress"><div id="focus-progress-bar" style="height:100%;width:0;background:var(--green);transition:width .5s"></div></div>
+<div id="focus-next"></div>
+<div><button class="btn btn-warning" id="focus-pause-btn" onclick="pauseSession()">Pause</button><button class="btn btn-secondary" onclick="resetSession()">Stop</button></div>
+</div>
 <script>
 const EXERCICES=[
 {n:"1. Le Squat (Poids du corps ou chaise)",d:"Fléchissez les genoux en gardant le dos droit, poussez sur les talons pour remonter.",b:"12-15 rép",img:"https://i.postimg.cc/zHbNjQQq/1000028016.png",on:false},
@@ -121,23 +149,44 @@ EXERCICES.forEach((e,i)=>{
 function toggleAudioMenu(){const m=document.getElementById('audio-menu');const open=m.style.display!=='none';m.style.display=open?'none':'block';document.getElementById('audio-toggle').textContent=open?'🎵 Ouvrir le menu musique ▾':'🎵 Fermer le menu musique ▴'}
 function playAudio(btn){const a=document.getElementById('audio-player');a.src=btn.dataset.src;a.play();document.getElementById('audio-toggle').textContent='🎵 '+btn.textContent+' ▾';document.getElementById('audio-menu').style.display='none'}
 document.getElementById('audio-player').addEventListener('ended',function(){const items=[...document.querySelectorAll('.audio-item[data-src]')];const cur=items.findIndex(b=>this.src.endsWith(b.dataset.src));playAudio(items[(cur+1)%items.length])});
-function save(){try{localStorage.setItem('tactical-fit-v2',JSON.stringify({work:document.getElementById('work-time').value,rest:document.getElementById('rest-time').value,checks:[...document.querySelectorAll('.check')].map(c=>c.checked),sets:[...document.querySelectorAll('.sets-select')].map(s=>s.value)}))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('tactical-fit-v2'));if(!s)return;document.getElementById('work-time').value=s.work;document.getElementById('rest-time').value=s.rest;document.querySelectorAll('.check').forEach((c,i)=>c.checked=!!s.checks[i]);document.querySelectorAll('.sets-select').forEach((x,i)=>x.value=s.sets[i]||3)}catch(e){}}
+
+let ordre=[];
+function renderOrder(){
+ const checks=[...document.querySelectorAll('.check')];
+ ordre=ordre.filter(i=>checks[i]&&checks[i].checked);
+ checks.forEach((c,i)=>{if(c.checked&&!ordre.includes(i))ordre.push(i)});
+ const panel=document.getElementById('order-panel'),list=document.getElementById('order-list');
+ panel.style.display=ordre.length?'block':'none';
+ list.innerHTML='';
+ ordre.forEach((exIdx,pos)=>{
+  const row=document.createElement('div');row.className='order-row';
+  row.innerHTML='<span class="order-num">'+(pos+1)+'</span><span class="order-name">'+EXERCICES[exIdx].n+'</span>';
+  const up=document.createElement('button');up.className='order-btn';up.textContent='▲';up.onclick=()=>moveOrder(pos,-1);
+  const down=document.createElement('button');down.className='order-btn';down.textContent='▼';down.onclick=()=>moveOrder(pos,1);
+  row.appendChild(up);row.appendChild(down);list.appendChild(row);
+ });
+}
+function moveOrder(pos,dir){const n=pos+dir;if(n<0||n>=ordre.length)return;[ordre[pos],ordre[n]]=[ordre[n],ordre[pos]];renderOrder();save()}
+function save(){try{localStorage.setItem('tactical-fit-v2',JSON.stringify({work:document.getElementById('work-time').value,rest:document.getElementById('rest-time').value,checks:[...document.querySelectorAll('.check')].map(c=>c.checked),sets:[...document.querySelectorAll('.sets-select')].map(s=>s.value),ordre})}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('tactical-fit-v2'));if(!s)return;document.getElementById('work-time').value=s.work;document.getElementById('rest-time').value=s.rest;document.querySelectorAll('.check').forEach((c,i)=>c.checked=!!s.checks[i]);document.querySelectorAll('.sets-select').forEach((x,i)=>x.value=s.sets[i]||3);if(Array.isArray(s.ordre))ordre=s.ordre}catch(e){}}
 function totalSets(){let t=0;document.querySelectorAll('.card').forEach(c=>{if(c.querySelector('.check').checked)t+=+c.querySelector('.sets-select').value});return t}
-function update(){const w=+document.getElementById('work-time').value||0,r=+document.getElementById('rest-time').value||0,t=totalSets();const secs=t?w*t+r*(t-1):0;document.getElementById('total-duration').textContent=`Temps estimé : ${Math.floor(secs/60)} min ${String(secs%60).padStart(2,'0')} s (${t} séries au total)`;save()}
+function update(){renderOrder();const w=+document.getElementById('work-time').value||0,r=+document.getElementById('rest-time').value||0,t=totalSets();const secs=t?w*t+r*(t-1):0;document.getElementById('total-duration').textContent=`Temps estimé : ${Math.floor(secs/60)} min ${String(secs%60).padStart(2,'0')} s (${t} séries au total)`;save()}
 let queue=[],idx=0,remaining=0,timer=null,paused=false,wakeLock=null,totalTime=0,elapsed=0;
 async function keepAwake(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
 function releaseAwake(){if(wakeLock){wakeLock.release();wakeLock=null}}
 function beep(f,d){try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);o.start();setTimeout(()=>{o.stop();ctx.close()},d)}catch(e){}}
 function speak(t){if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.05;speechSynthesis.speak(u)}}
-function build(){queue=[];const w=+document.getElementById('work-time').value||45,r=+document.getElementById('rest-time').value||20;const steps=[];document.querySelectorAll('.card').forEach((c,i)=>{if(c.querySelector('.check').checked){const sets=+c.querySelector('.sets-select').value;for(let s=1;s<=sets;s++)steps.push({name:EXERCICES[i].n,serie:s,sets})}});steps.forEach((st,i)=>{queue.push({type:'work',...st,duration:w});if(i<steps.length-1&&r>0)queue.push({type:'rest',next:steps[i+1],duration:r})});totalTime=queue.reduce((a,q)=>a+q.duration,0);elapsed=0}
-function showProgress(){const p=totalTime?Math.min(100,Math.round(elapsed/totalTime*100)):0;document.getElementById('progress-bar').style.width=p+'%';document.getElementById('progress-text').textContent='Progression : '+p+' %'}
-function display(){document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');showProgress()}
-function loadStep(first){const st=queue[idx];remaining=st.duration;if(st.type==='work'){document.getElementById('status').textContent='🔴 '+st.name;document.getElementById('next').textContent='Série '+st.serie+' sur '+st.sets;speak((first?"C'est parti. ":"Go. ")+st.name+', série '+st.serie+' sur '+st.sets);beep(880,300)}else{document.getElementById('status').textContent='🟢 REPOS';document.getElementById('next').textContent='Prochain : '+st.next.name+' — série '+st.next.serie+' sur '+st.next.sets;speak('Pause. Prochain exercice : '+st.next.name+', série '+st.next.serie+' sur '+st.next.sets);beep(440,300)}display()}
-function run(){clearInterval(timer);timer=setInterval(()=>{remaining--;elapsed++;if(remaining<=0){clearInterval(timer);idx++;if(idx<queue.length){loadStep(false);run()}else{document.getElementById('status').textContent='🏆 MISSION ACCOMPLIE ! Entraînement terminé.';document.getElementById('next').textContent='';remaining=0;elapsed=totalTime;display();speak('Mission accomplie, entraînement terminé !');beep(523,800);releaseAwake()}}else display()},1000)}
+function build(){queue=[];const w=+document.getElementById('work-time').value||45,r=+document.getElementById('rest-time').value||20;const steps=[];renderOrder();ordre.forEach(i=>{const c=document.querySelectorAll('.card')[i];const sets=+c.querySelector('.sets-select').value;for(let s=1;s<=sets;s++)steps.push({name:EXERCICES[i].n,img:EXERCICES[i].img,serie:s,sets})});steps.forEach((st,i)=>{queue.push({type:'work',...st,duration:w});if(i<steps.length-1&&r>0)queue.push({type:'rest',next:steps[i+1],duration:r})});totalTime=queue.reduce((a,q)=>a+q.duration,0);elapsed=0}
+function showProgress(){const p=totalTime?Math.min(100,Math.round(elapsed/totalTime*100)):0;document.getElementById('progress-bar').style.width=p+'%';document.getElementById('progress-text').textContent='Progression : '+p+' %';document.getElementById('focus-progress-bar').style.width=p+'%'}
+function display(){const t=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');document.getElementById('focus-timer').textContent=t;document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');showProgress()}
+function loadStep(first){const st=queue[idx];remaining=st.duration;const f=document.getElementById('focus');f.style.display='flex';
+ if(st.type==='work'){f.classList.remove('rest');document.getElementById('focus-title').textContent='🔴 '+st.name+' — Série '+st.serie+' sur '+st.sets;document.getElementById('focus-img').src=st.img;document.getElementById('focus-next').textContent=''}
+ else{f.classList.add('rest');document.getElementById('focus-title').textContent='🟢 Récupération';document.getElementById('focus-img').src=st.next.img;document.getElementById('focus-overlay-next').textContent='Ensuite : '+st.next.name+' — série '+st.next.serie+' sur '+st.next.sets;document.getElementById('focus-next').textContent='Ensuite : '+st.next.name+' — série '+st.next.serie+' sur '+st.next.sets}
+if(st.type==='work'){document.getElementById('status').textContent='🔴 '+st.name;document.getElementById('next').textContent='Série '+st.serie+' sur '+st.sets;speak((first?"C'est parti. ":"Go. ")+st.name+', série '+st.serie+' sur '+st.sets);beep(880,300)}else{document.getElementById('status').textContent='🟢 REPOS';document.getElementById('next').textContent='Prochain : '+st.next.name+' — série '+st.next.serie+' sur '+st.next.sets;speak('Pause. Prochain exercice : '+st.next.name+', série '+st.next.serie+' sur '+st.next.sets);beep(440,300)}display()}
+function run(){clearInterval(timer);timer=setInterval(()=>{remaining--;elapsed++;if(remaining<=0){clearInterval(timer);idx++;if(idx<queue.length){loadStep(false);run()}else{document.getElementById('status').textContent='🏆 MISSION ACCOMPLIE ! Entraînement terminé.';document.getElementById('next').textContent='';remaining=0;elapsed=totalTime;display();speak('Mission accomplie, entraînement terminé !');beep(523,800);releaseAwake();document.getElementById('focus').style.display='none'}}else display()},1000)}
 function startSession(){if(paused){paused=false;document.getElementById('pause-btn').textContent='Pause';keepAwake();run();return}build();if(!queue.length){alert('Veuillez cocher au moins un exercice !');return}idx=0;keepAwake();loadStep(true);run()}
-function pauseSession(){if(!queue.length)return;if(!paused){clearInterval(timer);paused=true;document.getElementById('status').textContent='⏸️ EN PAUSE';document.getElementById('pause-btn').textContent='Reprendre';speak('En pause')}else{paused=false;document.getElementById('pause-btn').textContent='Pause';speak('Reprise');run()}}
-function resetSession(){clearInterval(timer);queue=[];idx=0;remaining=0;elapsed=0;totalTime=0;paused=false;document.getElementById('pause-btn').textContent='Pause';document.getElementById('status').textContent='Prêt pour la mission ? Cochez vos exercices ci-dessous.';document.getElementById('next').textContent='';display();releaseAwake();speak('Session arrêtée')}
+function pauseSession(){if(!queue.length)return;if(!paused){clearInterval(timer);paused=true;document.getElementById('status').textContent='⏸️ EN PAUSE';document.getElementById('pause-btn').textContent='Reprendre';document.getElementById('focus-pause-btn').textContent='Reprendre';document.getElementById('focus-title').textContent='⏸️ EN PAUSE';speak('En pause')}else{paused=false;document.getElementById('pause-btn').textContent='Pause';document.getElementById('focus-pause-btn').textContent='Pause';speak('Reprise');run()}}
+function resetSession(){document.getElementById('focus').style.display='none';clearInterval(timer);queue=[];idx=0;remaining=0;elapsed=0;totalTime=0;paused=false;document.getElementById('pause-btn').textContent='Pause';document.getElementById('status').textContent='Prêt pour la mission ? Cochez vos exercices ci-dessous.';document.getElementById('next').textContent='';display();releaseAwake();speak('Session arrêtée')}
 load();update();
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;document.getElementById('install-btn').style.display='block'});

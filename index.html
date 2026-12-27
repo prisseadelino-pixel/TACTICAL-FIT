@@ -167,7 +167,7 @@ function renderOrder(){
  });
 }
 function moveOrder(pos,dir){const n=pos+dir;if(n<0||n>=ordre.length)return;[ordre[pos],ordre[n]]=[ordre[n],ordre[pos]];renderOrder();save()}
-function save(){try{localStorage.setItem('tactical-fit-v2',JSON.stringify({work:document.getElementById('work-time').value,rest:document.getElementById('rest-time').value,checks:[...document.querySelectorAll('.check')].map(c=>c.checked),sets:[...document.querySelectorAll('.sets-select')].map(s=>s.value),ordre})}catch(e){}}
+function save(){try{localStorage.setItem('tactical-fit-v2',JSON.stringify({work:document.getElementById('work-time').value,rest:document.getElementById('rest-time').value,checks:[...document.querySelectorAll('.check')].map(c=>c.checked),sets:[...document.querySelectorAll('.sets-select')].map(s=>s.value),ordre}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem('tactical-fit-v2'));if(!s)return;document.getElementById('work-time').value=s.work;document.getElementById('rest-time').value=s.rest;document.querySelectorAll('.check').forEach((c,i)=>c.checked=!!s.checks[i]);document.querySelectorAll('.sets-select').forEach((x,i)=>x.value=s.sets[i]||3);if(Array.isArray(s.ordre))ordre=s.ordre}catch(e){}}
 function totalSets(){let t=0;document.querySelectorAll('.card').forEach(c=>{if(c.querySelector('.check').checked)t+=+c.querySelector('.sets-select').value});return t}
 function update(){renderOrder();const w=+document.getElementById('work-time').value||0,r=+document.getElementById('rest-time').value||0,t=totalSets();const secs=t?w*t+r*(t-1):0;document.getElementById('total-duration').textContent=`Temps estimé : ${Math.floor(secs/60)} min ${String(secs%60).padStart(2,'0')} s (${t} séries au total)`;save()}

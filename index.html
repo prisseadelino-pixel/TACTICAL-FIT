@@ -115,12 +115,16 @@ h3{font-size:.95rem}.desc{font-size:.8rem;color:var(--muted);line-height:1.25}
 <div id="catalogue"></div>
 <div id="focus">
 <div id="focus-title"></div>
-<div id="focus-imgwrap"><img id="focus-img" alt=""><div id="focus-overlay"><div class="big">😮‍💨 Récupération</div><div id="focus-overlay-next"></div></div></div>
+<div id="focus-imgwrap"><video id="focus-img" autoplay muted loop playsinline></video><div id="focus-overlay"><div class="big">😮‍💨 Récupération</div><div id="focus-overlay-next"></div></div></div>
 <div id="focus-timer">00:00</div>
 <div class="progress"><div id="focus-progress-bar" style="height:100%;width:0;background:var(--green);transition:width .5s"></div></div>
 <div id="focus-next"></div>
 <div><button class="btn btn-warning" id="focus-pause-btn" onclick="pauseSession()">Pause</button><button class="btn btn-secondary" onclick="resetSession()">Stop</button></div>
 </div>
+<script src="videos1.js"></script>
+<script src="videos2.js"></script>
+<script src="videos3.js"></script>
+<script src="videos4.js"></script>
 <script>
 const EXERCICES=[
 {n:"1. Le Squat (Poids du corps ou chaise)",d:"Fléchissez les genoux en gardant le dos droit, poussez sur les talons pour remonter.",b:"12-15 rép",img:"https://i.postimg.cc/zHbNjQQq/1000028016.png",on:false},
@@ -176,12 +180,12 @@ async function keepAwake(){try{if('wakeLock' in navigator)wakeLock=await navigat
 function releaseAwake(){if(wakeLock){wakeLock.release();wakeLock=null}}
 function beep(f,d){try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);o.start();setTimeout(()=>{o.stop();ctx.close()},d)}catch(e){}}
 function speak(t){if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.05;speechSynthesis.speak(u)}}
-function build(){queue=[];const w=+document.getElementById('work-time').value||45,r=+document.getElementById('rest-time').value||20;const steps=[];renderOrder();ordre.forEach(i=>{const c=document.querySelectorAll('.card')[i];const sets=+c.querySelector('.sets-select').value;for(let s=1;s<=sets;s++)steps.push({name:EXERCICES[i].n,img:EXERCICES[i].img,serie:s,sets})});steps.forEach((st,i)=>{queue.push({type:'work',...st,duration:w});if(i<steps.length-1&&r>0)queue.push({type:'rest',next:steps[i+1],duration:r})});totalTime=queue.reduce((a,q)=>a+q.duration,0);elapsed=0}
+function build(){queue=[];const w=+document.getElementById('work-time').value||45,r=+document.getElementById('rest-time').value||20;const steps=[];renderOrder();ordre.forEach(i=>{const c=document.querySelectorAll('.card')[i];const sets=+c.querySelector('.sets-select').value;for(let s=1;s<=sets;s++)steps.push({name:EXERCICES[i].n,img:(typeof VIDEOS_EXERCICES!=='undefined'?VIDEOS_EXERCICES[i+1]:EXERCICES[i].img),serie:s,sets})});steps.forEach((st,i)=>{queue.push({type:'work',...st,duration:w});if(i<steps.length-1&&r>0)queue.push({type:'rest',next:steps[i+1],duration:r})});totalTime=queue.reduce((a,q)=>a+q.duration,0);elapsed=0}
 function showProgress(){const p=totalTime?Math.min(100,Math.round(elapsed/totalTime*100)):0;document.getElementById('progress-bar').style.width=p+'%';document.getElementById('progress-text').textContent='Progression : '+p+' %';document.getElementById('focus-progress-bar').style.width=p+'%'}
 function display(){const t=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');document.getElementById('focus-timer').textContent=t;document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');showProgress()}
 function loadStep(first){const st=queue[idx];remaining=st.duration;const f=document.getElementById('focus');f.style.display='flex';
- if(st.type==='work'){f.classList.remove('rest');document.getElementById('focus-title').textContent='🔴 '+st.name+' — Série '+st.serie+' sur '+st.sets;document.getElementById('focus-img').src=st.img;document.getElementById('focus-next').textContent=''}
- else{f.classList.add('rest');document.getElementById('focus-title').textContent='🟢 Récupération';document.getElementById('focus-img').src=st.next.img;document.getElementById('focus-overlay-next').textContent='Ensuite : '+st.next.name+' — série '+st.next.serie+' sur '+st.next.sets;document.getElementById('focus-next').textContent='Ensuite : '+st.next.name+' — série '+st.next.serie+' sur '+st.next.sets}
+ if(st.type==='work'){f.classList.remove('rest');document.getElementById('focus-title').textContent='🔴 '+st.name+' — Série '+st.serie+' sur '+st.sets;const fv=document.getElementById('focus-img');if(!fv.src.endsWith(st.img)){fv.src=st.img}fv.play().catch(()=>{});document.getElementById('focus-next').textContent=''}
+ else{f.classList.add('rest');document.getElementById('focus-title').textContent='🟢 Récupération';const fv=document.getElementById('focus-img');if(!fv.src.endsWith(st.next.img)){fv.src=st.next.img}fv.play().catch(()=>{});document.getElementById('focus-overlay-next').textContent='Ensuite : '+st.next.name+' — série '+st.next.serie+' sur '+st.next.sets;document.getElementById('focus-next').textContent='Ensuite : '+st.next.name+' — série '+st.next.serie+' sur '+st.next.sets}
 if(st.type==='work'){document.getElementById('status').textContent='🔴 '+st.name;document.getElementById('next').textContent='Série '+st.serie+' sur '+st.sets;speak((first?"C'est parti. ":"Go. ")+st.name+', série '+st.serie+' sur '+st.sets);beep(880,300)}else{document.getElementById('status').textContent='🟢 REPOS';document.getElementById('next').textContent='Prochain : '+st.next.name+' — série '+st.next.serie+' sur '+st.next.sets;speak('Pause. Prochain exercice : '+st.next.name+', série '+st.next.serie+' sur '+st.next.sets);beep(440,300)}display()}
 function run(){clearInterval(timer);timer=setInterval(()=>{remaining--;elapsed++;if(remaining<=0){clearInterval(timer);idx++;if(idx<queue.length){loadStep(false);run()}else{document.getElementById('status').textContent='🏆 MISSION ACCOMPLIE ! Entraînement terminé.';document.getElementById('next').textContent='';remaining=0;elapsed=totalTime;display();speak('Mission accomplie, entraînement terminé !');beep(523,800);releaseAwake();document.getElementById('focus').style.display='none'}}else display()},1000)}
 function startSession(){if(paused){paused=false;document.getElementById('pause-btn').textContent='Pause';keepAwake();run();return}build();if(!queue.length){alert('Veuillez cocher au moins un exercice !');return}idx=0;keepAwake();loadStep(true);run()}
